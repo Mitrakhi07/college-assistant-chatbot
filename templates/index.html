@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>College Assistant</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,560;9..144,650&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="mark" aria-hidden="true">CA</span>
+        <div>
+          <h1>College Assistant</h1>
+          <p>Syllabus, exams, placements, fees, timetable</p>
+        </div>
+      </div>
+      <span class="status"><span class="dot"></span> Online</span>
+    </header>
+
+    <main id="messages" class="messages" aria-live="polite" aria-relevant="additions">
+      <article class="row bot">
+        <div class="avatar" aria-hidden="true">CA</div>
+        <div class="bubble">
+          <p>Hello. I am the campus assistant. Ask me about the syllabus, exams, placement drives, fees, or your class timetable.</p>
+        </div>
+      </article>
+    </main>
+
+    <div class="suggestions" role="group" aria-label="Suggested questions">
+      <button type="button" data-question="What is the CSE syllabus?">Syllabus</button>
+      <button type="button" data-question="When are the end semester exams?">Exams</button>
+      <button type="button" data-question="What is the placement eligibility?">Placements</button>
+      <button type="button" data-question="How much is the tuition fee?">Fees</button>
+      <button type="button" data-question="What is the class timetable?">Timetable</button>
+    </div>
+
+    <form id="composer" class="composer" autocomplete="off">
+      <label class="sr-only" for="message">Message</label>
+      <input id="message" name="message" type="text" maxlength="500" placeholder="Ask about syllabus, exams, fees…" required>
+      <button type="submit">Send</button>
+    </form>
+  </div>
+  <script>
+    const messages = document.getElementById("messages");
+    const form = document.getElementById("composer");
+    const input = document.getElementById("message");
+
+    function addMessage(text, role) {
+      const row = document.createElement("article");
+      row.className = "row " + role;
+
+      if (role === "bot") {
+        const avatar = document.createElement("div");
+        avatar.className = "avatar";
+        avatar.setAttribute("aria-hidden", "true");
+        avatar.textContent = "CA";
+        row.appendChild(avatar);
+      }
+
+      const bubble = document.createElement("div");
+      bubble.className = "bubble";
+      text.split("\n").forEach((line) => {
+        const paragraph = document.createElement("p");
+        paragraph.textContent = line || "\u00a0";
+        bubble.appendChild(paragraph);
+      });
+      row.appendChild(bubble);
+      messages.appendChild(row);
+      messages.scrollTop = messages.scrollHeight;
+    }
+
+    function setTyping(active) {
+      const existing = document.getElementById("typing");
+      if (!active) {
+        if (existing) existing.remove();
+        return;
+      }
+      const row = document.createElement("article");
+      row.className = "row bot";
+      row.id = "typing";
+      row.innerHTML = '<div class="avatar" aria-hidden="true">CA</div><div class="bubble typing" aria-label="Assistant is typing"><span></span><span></span><span></span></div>';
+      messages.appendChild(row);
+      messages.scrollTop = messages.scrollHeight;
+    }
+
+    async function sendMessage(text) {
+      const message = text.trim();
+      if (!message) return;
+      addMessage(message, "user");
+      input.value = "";
+      setTyping(true);
+      try {
+        const response = await fetch("/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ message })
+        });
+        const data = await response.json();
+        setTyping(false);
+        addMessage(data.reply || data.error || "Something went wrong. Please try again.", "bot");
+      } catch (error) {
+        setTyping(false);
+        addMessage("I could not reach the server. Check that the Flask app is running and try again.", "bot");
+      }
+    }
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      sendMessage(input.value);
+    });
+
+    document.querySelectorAll(".suggestions button").forEach((button) => {
+      button.addEventListener("click", () => sendMessage(button.dataset.question));
+    });
+
+    input.focus();
+  </script>
+</body>
+</html>

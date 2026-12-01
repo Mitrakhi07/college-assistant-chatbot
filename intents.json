@@ -1,0 +1,39 @@
+{
+  "intents": [
+    {
+      "tag": "greeting",
+      "patterns": ["hi", "hello", "hey", "namaste"],
+      "responses": ["Hello! I am Gandhi Engineering College Assistant. How can I help you?"]
+    },
+    {
+      "tag": "syllabus",
+      "patterns": ["syllabus", "sem 7 subjects", "subjects", "what are subjects", "7th sem"],
+      "responses": ["Gandhi Engineering College, Bhubaneswar - B.Tech CSE AIML Sem 7 Subjects: 1. Mobile App Development Using Flutter 2. Blockchain Development With Solidity & Go 3. Amazon Web Services 4. Computational Intelligence 5. Ethical Hacking & Penetration Testing 6. Explainable Artificial Intelligence 7. Mobile App Development Lab"]
+    },
+    {
+      "tag": "college",
+      "patterns": ["college name", "which college", "where are you", "gec"],
+      "responses": ["Gandhi Engineering College, Bhubaneswar - B.Tech CSE AIML"]
+    },
+    {
+      "tag": "fees",
+      "patterns": ["fees", "fee structure", "fee"],
+      "responses": ["For B.Tech CSE AIML Sem 7 fees, please contact Gandhi Engineering College accounts office, Bhubaneswar."]
+    },
+    {
+      "tag": "placement",
+      "patterns": ["placement", "package", "company"],
+      "responses": ["GEC Bhubaneswar placement cell conducts drives for CSE AIML students. For latest drives, contact T&P cell."]
+    },
+    {
+      "tag": "goodbye",
+      "patterns": ["bye", "goodbye", "see you"],
+      "responses": ["Goodbye. Have a good day on campus."]
+    },
+    {
+      "tag": "fallback",
+      "patterns": [],
+      "responses": ["I can help with syllabus, exams, placements, fees, and the timetable. Try asking about Sem 7 syllabus."]
+    }
+  ]
+}
